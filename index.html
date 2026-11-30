@@ -2368,7 +2368,7 @@ function compRow(r, maxRent){
   const P = PROJECT.places[r.key] || { name: r.key }, isSite = r.key === "pg";
   const dist = isSite ? "This site" : `${miles(PROJECT.site, P).toFixed(1)} mi from the site`;
   const occ = typeof r.occ === "number" ? `${r.occ.toFixed(1)}%` : r.occ === "lease-up" ? `<span class="tag-lu">Lease-up</span>` : `<span class="tag-bd">Building</span>`;
-  return `<tr data-k="${esc(r.key)}" tabindex="0" class="${isSite ? "is-site" : ""}"><td>${esc(P.name)}<small>${esc(dist)}</small>${r.deal ? `<span class="tag-deal">${esc(r.deal)}</span>` : ""}</td><td>${r.built}</td><td>${occ}</td><td>${r.homes}</td><td><span class="rentbar"><i style="--r:${(r.rent / maxRent).toFixed(3)}"></i>${usd(r.rent)}</span></td><td>$${r.psf.toFixed(2)}</td></tr>`;
+  return `<tr data-k="${esc(r.key)}" tabindex="0" class="${isSite ? "is-site" : ""}"><td>${esc(P.name)}<small>${esc(dist)}${r.stale ? " · rent from last month" : ""}</small>${r.deal ? `<span class="tag-deal">${esc(r.deal)}</span>` : ""}</td><td>${r.built}</td><td>${occ}</td><td>${r.homes}</td><td><span class="rentbar"><i style="--r:${(r.rent / maxRent).toFixed(3)}"></i>${usd(r.rent)}</span></td><td>$${r.psf.toFixed(2)}</td></tr>`;
 }
 function comps(R){
   const C = R.comps, maxRent = Math.max(...C.rows.map(r => r.rent));
