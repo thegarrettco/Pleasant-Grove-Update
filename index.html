@@ -3013,6 +3013,21 @@ function render(){
 
 (function boot(){
   document.body.id = "top";
+  // Every load and refresh starts at the top: the browser doesn't restore the old scroll position,
+  // and a section link left in the address (#capital) doesn't jump the page down
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  const toTop = () => { const h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = "auto"; scrollTo(0, 0); h.style.scrollBehavior = b; };
+  toTop(); addEventListener("pageshow", toTop);
+  // Section links scroll smoothly without adding #section to the address
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
+    const id = a.getAttribute("href").slice(1), el = id && id !== "top" ? document.getElementById(id) : null;
+    if (id && id !== "top" && !el) return;
+    e.preventDefault();
+    if (el) el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+    else scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
+  });
   wireGalleryOnce();
   wireCtcOnce();
   document.addEventListener("click", e => { if (!e.target.closest(".rp")) PICKER.close(); });
