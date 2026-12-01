@@ -1222,6 +1222,154 @@ strong, b{ font-weight:500; }
 }
 @media (prefers-reduced-motion: reduce){ .ctc[open]{ animation:none !important; } .ctc__prog i::after{ transition:none !important; transform:none !important; } .ctc__gb, .ctc__chev{ transition:none !important; } }
 @media print{ .ctc, .draftbar{ display:none !important; } }
+
+/* ============================================================
+   PDF: the download button, and the layout the PDF is printed in
+   ============================================================ */
+.nav__pdf{ all:unset; box-sizing:border-box; cursor:pointer; flex:none; display:inline-flex; align-items:center; gap:8px; height:36px; margin-right:10px; padding:0 12px; border-radius:4px; box-shadow:inset 0 0 0 1.5px var(--line-2, rgba(27,37,43,.25)); color:var(--ink); font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.1em; font-size:13px; transition:background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.nav__pdf i{ position:relative; width:12px; height:14px; }
+.nav__pdf i::before{ content:""; position:absolute; left:5px; top:0; width:2px; height:9px; background:currentColor; }
+.nav__pdf i::after{ content:""; position:absolute; left:2px; top:4px; width:6px; height:6px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); }
+.nav__pdf:hover{ background:var(--ink); color:var(--page); box-shadow:none; }
+.nav__pdf:focus-visible{ outline:3px solid rgba(9,113,206,.45); outline-offset:2px; }
+.nav__pdf.is-busy{ opacity:.6; cursor:progress; }
+@media (max-width: 720px){ .nav__pdf span{ display:none; } .nav__pdf{ padding:0 11px; margin-right:6px; } }
+.footer__pdf{ margin-top:18px; }
+.print-only{ display:none; }
+.ctp{ width:100%; border-collapse:collapse; font-size:14.5px; margin-top:6px; background:var(--card); }
+.ctp thead th{ background-color:var(--slate); background-image:var(--tx-hatch); color:#fff; font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.1em; font-size:12px; padding:11px 12px 9px; text-align:right; }
+.ctp thead th:first-child, .ctp th[scope="row"]{ text-align:left; }
+.ctp th[scope="row"]{ font-weight:400; color:var(--ink); padding:7px 12px; }
+.ctp td{ padding:7px 12px; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
+.ctp tbody tr > *{ border-bottom:1px solid var(--line); }
+.ctp .is-up{ color:var(--amber); } .ctp .is-down{ color:var(--green); }
+.ctp__sec th{ text-align:left; padding:16px 12px 6px !important; font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.14em; font-size:13px; color:var(--blue) !important; border-bottom:2px solid var(--blue) !important; }
+.ctp__sub > *{ background:var(--gray-50); font-weight:600; border-top:2px solid var(--slate); }
+.ctp__sub th[scope="row"]{ font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:13px; }
+.ctp tfoot > tr > *{ background-color:var(--blue); background-image:var(--tx-hatch); color:#fff !important; font-family:var(--f-display); font-weight:700; font-size:17px; letter-spacing:.03em; text-transform:uppercase; padding:12px 12px 10px; }
+.ctp tfoot .is-up, .ctp tfoot .is-down{ color:#fff; }
+
+@page{ size:letter; margin:0.6in 0.6in 0.75in; }
+@media print{
+  html{ scroll-behavior:auto !important; }
+  body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  /* Nothing to click on paper */
+  .nav, .nav__pdf, .footer__pdf, .rp, .gal, #ctc, .tip, .draftbar, .shots__bar, [data-gallery], [data-ctc], .leaflet-control-container, .map__views, .map__btns, .sx__hint, .rv{ display:none !important; }
+  .print-only{ display:block !important; }
+  /* One section per page, cover first */
+  .hero{ min-height:0 !important; height:1430px !important; break-after:page; }
+  #construction, #site, #capital, #ctcPrint, #delivery, #market, #comps{ break-before:page; }
+  .footer{ break-before:page; min-height:0 !important; margin-top:0 !important; }
+  .section{ padding-top:28px !important; padding-bottom:28px !important; }
+  .section--panel{ margin-top:0 !important; }
+  /* Keep rows and cards whole */
+  tr, li, figure, .note-item, .next, .cap__row, .dr, .stat, .bd, .mk__stats > *, .quote{ break-inside:avoid; }
+  thead{ display:table-header-group; }
+  /* Construction: the table carries every building, so the hover detail card stays on screen only */
+  .bd{ display:none !important; }
+  /* Comp set: table full width, map underneath */
+  .cs{ grid-template-columns:minmax(0,1fr) !important; }
+  .ct{ min-width:0 !important; }
+  .map{ height:300px !important; min-height:0 !important; break-inside:avoid; }
+  .ct th, .ct td{ padding-top:7px !important; padding-bottom:7px !important; }
+  #comps .head{ margin-bottom:12px; }
+  .cs__stat{ padding-top:12px !important; padding-bottom:12px !important; }
+  .xbar, .map__hint, .map__coop{ display:none !important; }
+  .sx__box::after{ display:none !important; }
+  /* Cost to complete fits one page */
+  #ctcPrint .ctp{ font-size:13px; }
+  #ctcPrint .ctp th[scope="row"], #ctcPrint .ctp td{ padding:4px 10px; }
+  #ctcPrint .ctp__sec th{ padding:10px 10px 4px !important; }
+  #ctcPrint .head{ margin-bottom:14px; }
+  /* Scrolling boxes print open */
+  .sx, .sx > *, .sx__box, .scroll-x, .bt-wrap, .ct-wrap{ overflow:visible !important; max-height:none !important; }
+}
+/* PDF mode lays out exactly as it prints, so charts and the map are measured and framed at their final size */
+html.is-print .nav, html.is-print .nav__pdf, html.is-print .footer__pdf, html.is-print .rp, html.is-print .gal, html.is-print #ctc, html.is-print .tip, html.is-print .draftbar, html.is-print .shots__bar, html.is-print [data-gallery], html.is-print [data-ctc], html.is-print .leaflet-control-container, html.is-print .map__views, html.is-print .map__btns, html.is-print .sx__hint, html.is-print .rv{ display:none !important; }
+html.is-print .print-only{ display:block !important; }
+html.is-print .hero{ min-height:0 !important; height:1430px !important; break-after:page; }
+html.is-print #construction, html.is-print #site, html.is-print #capital, html.is-print #ctcPrint, html.is-print #delivery, html.is-print #market, html.is-print #comps{ break-before:page; }
+html.is-print .footer{ break-before:page; min-height:0 !important; margin-top:0 !important; }
+html.is-print .section{ padding-top:28px !important; padding-bottom:28px !important; }
+html.is-print .section--panel{ margin-top:0 !important; }
+html.is-print tr, html.is-print li, html.is-print figure, html.is-print .note-item, html.is-print .next, html.is-print .cap__row, html.is-print .dr, html.is-print .stat, html.is-print .bd, html.is-print .mk__stats > *, html.is-print .quote{ break-inside:avoid; }
+html.is-print thead{ display:table-header-group; }
+html.is-print .bd{ display:none !important; }
+html.is-print .cs{ grid-template-columns:minmax(0,1fr) !important; }
+html.is-print .ct{ min-width:0 !important; }
+html.is-print .map{ height:300px !important; min-height:0 !important; break-inside:avoid; }
+html.is-print .ct th, html.is-print .ct td{ padding-top:7px !important; padding-bottom:7px !important; }
+html.is-print #comps .head{ margin-bottom:12px; }
+html.is-print .cs__stat{ padding-top:12px !important; padding-bottom:12px !important; }
+html.is-print .xbar, html.is-print .map__hint, html.is-print .map__coop{ display:none !important; }
+html.is-print .sx__box::after{ display:none !important; }
+html.is-print #ctcPrint .ctp{ font-size:13px; }
+html.is-print #ctcPrint .ctp th[scope="row"], html.is-print #ctcPrint .ctp td{ padding:4px 10px; }
+html.is-print #ctcPrint .ctp__sec th{ padding:10px 10px 4px !important; }
+html.is-print #ctcPrint .head{ margin-bottom:14px; }
+html.is-print .sx, html.is-print .sx > *, html.is-print .sx__box, html.is-print .scroll-x, html.is-print .bt-wrap, html.is-print .ct-wrap{ overflow:visible !important; max-height:none !important; }
+
+/* ============================================================
+   PDF DOCUMENT
+   ============================================================ */
+.doc{ display:none; }
+html.is-print body > *:not(#app){ display:none !important; }
+html.is-print, html.is-print body{ background:#fff !important; color:#1B252B; }
+html.is-print .doc{ display:block; max-width:7.3in; margin:0 auto; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:10pt; line-height:1.45; color:#1B252B; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.doc *{ box-sizing:border-box; }
+.doc-head{ display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:10pt; border-bottom:1.5pt solid #1B252B; margin-bottom:18pt; }
+.doc-brand{ display:flex; align-items:center; gap:9pt; }
+.doc-brand img{ height:26pt; width:auto; }
+.doc-brand b{ display:block; font-size:12pt; }
+.doc-brand span, .doc-issue span{ display:block; font-size:8pt; color:#5F6E79; text-transform:uppercase; letter-spacing:.08em; }
+.doc-issue{ text-align:right; } .doc-issue b{ font-size:10.5pt; }
+.doc-kicker{ font-size:8pt; font-weight:700; color:#0971CE; text-transform:uppercase; letter-spacing:.12em; }
+.doc h1{ font-size:24pt; line-height:1.12; margin:4pt 0 4pt; letter-spacing:-.01em; }
+.doc-sub{ margin:0 0 12pt; color:#5F6E79; }
+.doc-hero{ margin:0 0 12pt; }
+.doc-hero img{ display:block; width:100%; height:2.45in; object-fit:cover; border-radius:3pt; background:#EEF1F3; }
+.doc figcaption, .doc-note{ font-size:8pt; color:#5F6E79; margin:5pt 0 0; }
+.doc-kpis{ display:grid; grid-template-columns:repeat(5, 1fr); gap:8pt; margin:0 0 6pt; }
+.doc-kpis div{ border-top:2pt solid #0971CE; padding-top:5pt; }
+.doc-kpis dd{ margin:0; font-size:15pt; font-weight:700; line-height:1.1; }
+.doc-kpis dt{ font-size:7.5pt; color:#5F6E79; margin-top:2pt; }
+.doc-sec{ margin-top:16pt; }
+.doc-sec h2{ font-size:13pt; margin:0 0 7pt; padding-bottom:4pt; border-bottom:.75pt solid #C9D2D9; break-after:avoid; }
+.doc h3{ font-size:10pt; margin:12pt 0 5pt; break-after:avoid; }
+.doc .doc-headline{ font-size:14pt; line-height:1.2; margin:2pt 0 9pt; }
+.doc p{ margin:0 0 7pt; }
+.doc-lede{ font-size:11pt; }
+.doc-notes{ margin:0; padding-left:15pt; }
+.doc-notes li{ margin:0 0 7pt; break-inside:avoid; }
+.doc-notes b{ display:block; }
+.dtab{ width:100%; border-collapse:collapse; font-size:9pt; }
+.dtab th{ text-align:left; font-size:7pt; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#5F6E79; padding:4pt 5pt; border-bottom:1pt solid #1B252B; vertical-align:bottom; }
+.dtab td{ padding:4.5pt 5pt; border-bottom:.5pt solid #DCE2E6; vertical-align:top; }
+.dtab td small{ display:block; font-size:7.5pt; color:#5F6E79; margin-top:1pt; }
+.dtab .num{ text-align:right; font-variant-numeric:tabular-nums; }
+.dtab .nowrap{ white-space:nowrap; }
+.dtab tr{ break-inside:avoid; }
+.dtab--tight td{ padding:2.5pt 5pt; }
+.dtab--grid td.is-done{ color:#0971CE; font-weight:700; }
+.dtab .is-group td{ font-weight:700; color:#0971CE; padding-top:8pt; border-bottom:1pt solid #0971CE; text-transform:uppercase; font-size:7.5pt; letter-spacing:.08em; }
+.dtab .is-sub td{ font-weight:700; background:#F3F5F7; }
+.dtab .is-total td{ font-weight:700; border-top:1.25pt solid #1B252B; border-bottom:none; }
+.dtab .is-site td{ background:#EEF6FC; }
+.doc-stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8pt; margin:10pt 0; }
+.doc-stats--4{ grid-template-columns:repeat(4, 1fr); }
+.doc-stats div{ background:#F3F5F7; padding:7pt 8pt; border-radius:2pt; break-inside:avoid; }
+.doc-stats b{ display:block; font-size:13pt; color:#0971CE; }
+.doc-stats span{ display:block; font-size:7.5pt; color:#3D4B55; margin-top:2pt; line-height:1.35; }
+.doc blockquote{ margin:9pt 0; padding:2pt 0 2pt 10pt; border-left:2pt solid #0971CE; }
+.doc blockquote p{ font-size:11pt; font-style:italic; margin:0 0 3pt; }
+.doc blockquote footer{ font-size:8pt; color:#5F6E79; }
+.doc-cols{ display:grid; grid-template-columns:1fr 1fr; gap:14pt; align-items:start; }
+.doc-photos{ display:grid; grid-template-columns:1fr 1fr; gap:8pt; margin-top:6pt; }
+.doc-photos figure{ margin:0; }
+.doc-photos img{ display:block; width:100%; height:2.55in; object-fit:cover; border-radius:3pt; background:#EEF1F3; }
+.doc-src{ margin:0 0 8pt; padding-left:14pt; font-size:8.5pt; }
+.doc-break{ break-before:page; margin-top:0; }
+.doc-avoid{ break-inside:avoid; }
 </style>
 </head>
 <body>
@@ -1511,7 +1659,10 @@ const rd = ms => `style="--rd:${ms}ms"`;
 const usd = n => "$" + Math.round(n).toLocaleString("en-US");
 const mny = n => "$" + n.toFixed(1) + "M";
 const DAY = 864e5;
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* PDF mode: the Worker's PDF renderer (or ?print=1) shows every section in its final state, with no motion */
+const PRINT = window.__PG_PRINT__ || (/[?&]print=1(&|$)/.test(location.search) ? {} : null);
+const REDUCED = !!PRINT || matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (PRINT) document.documentElement.classList.add("is-print");
 const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>`;
 
 const parseISO = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
@@ -1571,6 +1722,7 @@ if (REVIEW) {
   absorb(REVIEW.published);
   if (REVIEW.draft && REVIEW.draft.report) REPORTS[REVIEW.draft.iso] = Object.assign({}, REVIEW.draft.report, { draft: true });
 }
+if (PRINT && PRINT.reports) absorb(PRINT.reports);
 resolveCarry();
 let LATEST = Object.keys(REPORTS).filter(k => !isDraft(k)).sort().pop();
 const recompute = () => { LATEST = Object.keys(REPORTS).filter(k => !isDraft(k)).sort().pop(); };
@@ -1621,7 +1773,7 @@ function monthSpan(a, z){
 const PUB_KEY = "pg-published-v1";
 async function publishedLoad(){
   const A = PROJECT.api || {};
-  if (REVIEW || !A.base || /YOUR-SUBDOMAIN/.test(A.base)) return false;
+  if (REVIEW || (PRINT && PRINT.reports) || !A.base || /YOUR-SUBDOMAIN/.test(A.base)) return false;
   const ctl = "AbortController" in window ? new AbortController() : null;
   const to = ctl ? setTimeout(() => ctl.abort(), A.timeoutMs || 6000) : 0;
   try {
@@ -1872,6 +2024,168 @@ function draftBar(R){
 }
 
 /* ============================================================
+   PDF DOCUMENT
+   A plain, print-first version of the report: white pages, simple
+   tables, one accent colour. Used for PDF downloads instead of
+   printing the web page.
+   ============================================================ */
+const docPct = v => v >= 100 ? "Done" : v > 0 ? `${v}%` : "—";
+const docM = n => "$" + (Math.round(n * 100) / 100).toFixed(2) + "M";
+function pdfDoc(R){
+  const draft = isDraft(STATE.iso), issued = parseISO(STATE.iso);
+  const notes = (R.thisMonth && R.thisMonth.length ? R.thisMonth : autoNotes(R));
+  const B = R.buildings, D = R.draw, C = capitalOf(R), M = R.market, CP = R.comps, L = R.ledger;
+  const sec = (title, body, opts = "") => `<section class="doc-sec ${opts}"><h2>${esc(title)}</h2>${body}</section>`;
+  const occTxt = o => typeof o === "number" ? `${o.toFixed(1)}%` : o === "lease-up" ? "Lease-up" : o === "building" ? "Under construction" : esc(o || "—");
+
+  // Cover
+  const cover = `
+  <header class="doc-head">
+    <div class="doc-brand"><img src="${asset("ASSET:iconColor")}" alt=""><div><b>${esc(PROJECT.name)}</b><span>Investor update</span></div></div>
+    <div class="doc-issue"><span>${draft ? "Draft for review" : "Issued"}</span><b>${esc(fmtLong(issued))}</b></div>
+  </header>
+  <div class="doc-kicker">${esc(R.period)} update</div>
+  <h1>${esc(R.title)}</h1>
+  <p class="doc-sub">${esc(PROJECT.city)} · ${PROJECT.homes} homes${R.month ? ` · Month ${R.month} of construction` : ""}</p>
+  <figure class="doc-hero"><img data-doc-photo="0" alt="Aerial view of the site"><figcaption data-doc-flight></figcaption></figure>
+  <dl class="doc-kpis">${(R.band || []).map(b => `<div><dd>${esc(b.value)}</dd><dt>${esc(b.label)}</dt></div>`).join("")}</dl>`;
+
+  const month = sec("This month", `<ol class="doc-notes">${notes.map(n => `<li><b>${esc(n.title)}</b><span>${esc(n.body)}</span></li>`).join("")}</ol>`);
+  const next = (R.upNext || []).length ? sec("Coming up", `<table class="dtab"><thead><tr><th>Date</th><th>Milestone</th></tr></thead><tbody>${R.upNext.map(u => `<tr><td class="nowrap">${esc(fmtLong(parseISO(u.date)))}</td><td>${esc(u.label)}</td></tr>`).join("")}</tbody></table>`, "doc-avoid") : "";
+
+  // Construction
+  const build = B ? sec("Construction by building", `
+    <p class="doc-note">Phase progress from the Procore schedule, data date ${esc(B.dataDate)}, in turnover order.</p>
+    <table class="dtab dtab--grid"><thead><tr><th>Building</th>${B.phases.map(p => `<th class="num">${esc(p)}</th>`).join("")}<th class="num">Turnover</th></tr></thead>
+    <tbody>${B.rows.map(r => `<tr><td><b>${esc(r.name)}</b><small>${r.homes ? `${r.homes} homes` : esc(r.note || "")}</small></td>${r.p.map(v => `<td class="num${v >= 100 ? " is-done" : ""}">${docPct(v)}</td>`).join("")}<td class="num nowrap">${esc(r.window || (r.date ? fmtShort(parseISO(r.date)) : r.open || ""))}</td></tr>`).join("")}</tbody></table>`, "doc-break") : "";
+  let cum = 0;
+  const homes = R.delivery ? sec("When homes come online", `
+    <table class="dtab"><thead><tr><th>Turnover</th><th>When</th><th class="num">Homes</th><th class="num">Delivered</th></tr></thead><tbody>
+    ${R.delivery.amenity ? `<tr><td>${esc(R.delivery.amenity.label || "Amenities")}</td><td>${esc(R.delivery.amenity.when)}</td><td class="num">—</td><td class="num">—</td></tr>` : ""}
+    ${R.delivery.steps.map(s => { cum += s.homes; return `<tr><td>${esc(s.label)}</td><td>${esc(s.when)}</td><td class="num">${s.homes}</td><td class="num">${cum} of ${PROJECT.homes}</td></tr>`; }).join("")}
+    </tbody></table>`, "doc-avoid") : "";
+
+  // Photos
+  const photos = sec("From the site", `<p class="doc-note" data-doc-flight></p><div class="doc-photos">${[1, 2, 3, 4].map(i => `<figure><img data-doc-photo="${i}" alt="Aerial photo of the site"></figure>`).join("")}</div>`, "doc-break");
+
+  // Draw and capital
+  const total = D ? D.items.reduce((t, x) => t + x.amount, 0) : 0;
+  const draw = D ? sec(`Construction draw ${D.number}`, `
+    <p class="doc-lede"><b>${docM(total / 1e6)}</b> funded for ${esc(D.month)}${D.source ? `, ${esc(D.source.charAt(0).toLowerCase() + D.source.slice(1))}` : ""}.</p>
+    <table class="dtab"><thead><tr><th>Item</th><th class="num">Amount</th></tr></thead><tbody>${D.items.map(x => `<tr><td>${esc(x.label)}</td><td class="num">${usd(x.amount)}</td></tr>`).join("")}
+    <tr class="is-total"><td>Total</td><td class="num">${usd(total)}</td></tr></tbody></table>
+    ${(D.funding || []).length ? `<h3>Funding to date</h3><table class="dtab"><tbody>${D.funding.map((f, i) => `<tr${i === D.funding.length - 1 ? ' class="is-total"' : ""}><td>${esc(f.label)}</td><td class="num">${esc(f.value)}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${(D.history || []).length ? (() => {
+      // Two columns side by side, so the full history fits beside the rest of the draw
+      const half = Math.ceil(D.history.length / 2), tbl = rows => `<table class="dtab dtab--tight"><thead><tr><th>Draw</th><th>Month</th><th class="num">Equity</th><th class="num">Loan</th><th class="num">Total</th></tr></thead><tbody>${rows.map(h => `<tr><td>${h.n}</td><td>${esc(h.month)}</td><td class="num">${h.eq ? h.eq.toFixed(2) : "—"}</td><td class="num">${h.loan ? h.loan.toFixed(2) : "—"}</td><td class="num">${((h.eq || 0) + (h.loan || 0)).toFixed(2)}</td></tr>`).join("")}</tbody></table>`;
+      return `<h3>All draws since closing ($ millions)</h3><div class="doc-cols">${tbl(D.history.slice(0, half))}${tbl(D.history.slice(half))}</div>`;
+    })() : ""}`, "doc-break") : "";
+  const capital = C && C.rows ? sec("Capital invested against budget", `
+    <table class="dtab"><thead><tr><th></th><th class="num">Invested</th><th class="num">Budget</th><th class="num">Invested %</th></tr></thead><tbody>
+    ${C.rows.concat(C.total ? [Object.assign({ isTotal: true }, C.total)] : []).map(r => `<tr${r.isTotal ? ' class="is-total"' : ""}><td>${esc(r.label)}</td><td class="num">${docM(r.spent)}</td><td class="num">${docM(r.budget)}</td><td class="num">${Math.floor(r.spent / r.budget * 100)}%</td></tr>`).join("")}
+    </tbody></table>
+    ${(C.callouts || []).length ? `<div class="doc-stats">${C.callouts.map(c => `<div><b>${esc(c.value)}</b><span>${esc(c.label)}</span></div>`).join("")}</div>` : ""}`, "doc-avoid") : "";
+  const ctc = L ? (() => {
+    const m = ledgerModel(L), chg = x => { const d = Math.round((+x.ctc || 0) - (+x.budget || 0)); return d ? `${d > 0 ? "+" : "−"}${usd(Math.abs(d))}` : "—"; };
+    const cells = x => `<td class="num">${usd(x.budget)}</td><td class="num">${usd(x.ctc)}</td><td class="num">${chg(x)}</td><td class="num">${usd(x.jctd)}</td>`;
+    return sec(`Draw ${L.draw} cost to complete`, `
+      <p class="doc-note">As of ${esc(fmtLong(parseISO(L.asOf)))}. Change is cost to complete less the approved budget.</p>
+      <table class="dtab dtab--tight"><thead><tr><th>Line item</th><th class="num">Approved budget</th><th class="num">Cost to complete</th><th class="num">Change</th><th class="num">Job cost to date</th></tr></thead>
+      ${m.secs.map(s => `<tbody><tr class="is-group"><td colspan="5">${esc(s.label)}</td></tr>${s.lines.map(l => `<tr><td>${esc(l.label)}</td>${cells(l)}</tr>`).join("")}<tr class="is-sub"><td>Subtotal ${esc(s.label.toLowerCase())}</td>${cells(s.t)}</tr></tbody>`).join("")}
+      <tbody><tr class="is-total"><td>Total costs</td>${cells(m.T)}</tr></tbody></table>`, "doc-break");
+  })() : "";
+
+  // Market
+  const market = M ? sec(M.kicker || "Market", `
+    <h3 class="doc-headline">${esc(M.headline)}</h3>
+    <div class="doc-stats doc-stats--4">${(M.stats || []).map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>
+    <p>${esc(M.body)}</p>
+    ${M.quote ? `<blockquote><p>“${esc(M.quote)}”</p><footer>${esc(M.quoteBy)}</footer></blockquote>` : ""}
+    ${M.link ? `<p class="doc-note">Source: ${esc(M.link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</p>` : ""}`, "doc-break") : "";
+  const comps = CP ? sec("Comp set", `
+    <div class="doc-stats doc-stats--4">${(CP.stats || []).map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>
+    <table class="dtab"><thead><tr><th>Property</th><th class="num">Built</th><th class="num">Occupancy</th><th class="num">Homes</th><th class="num">Asking rent</th><th class="num">$/SF</th></tr></thead><tbody>
+    ${CP.rows.map(r => { const P = PROJECT.places[r.key] || { name: r.key }, site = r.key === "pg";
+      return `<tr${site ? ' class="is-site"' : ""}><td><b>${esc(P.name)}</b><small>${site ? "This site" : P.lat ? `${miles(PROJECT.site, P).toFixed(1)} mi away` : ""}${r.deal ? ` · ${esc(r.deal)}` : ""}${r.stale ? " · rent from last month" : ""}</small></td><td class="num">${r.built}</td><td class="num">${occTxt(r.occ)}</td><td class="num">${r.homes}</td><td class="num">${usd(r.rent)}</td><td class="num">$${Number(r.psf).toFixed(2)}</td></tr>`; }).join("")}
+    </tbody></table>
+    ${CP.note ? `<p class="doc-note">${esc(CP.note)}</p>` : ""}`, "doc-avoid") : "";
+
+  // Close
+  const src = R.sources || [];
+  const end = sec("Sources", `${src.length ? `<ul class="doc-src">${src.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+    <p class="doc-note">Next report: ${esc(fmtLong(nextReportDate()))}. The Garrett Companies · ${esc(PROJECT.phone)} · ${esc(PROJECT.website)}</p>`, "doc-avoid");
+
+  return `<article class="doc">${cover}${month}${next}${build}${homes}${photos}${draw}${capital}${ctc}${market}${comps}${end}</article>`;
+}
+/* Photos: the report's own flight, the newest one for its date, or the saved copy */
+function fillDocPhotos(){
+  const run = droneRun();
+  if (!run && DD.status === "loading" && !(CUR && CUR.photos)) return;   // ddLoad calls back when it's done
+  const R = CUR || REPORTS[STATE.iso];
+  let list, label;
+  if (run) { list = run.all.length ? run.all : run.shots; label = `DroneDeploy flight, ${fmtLong(run.date)}`; }
+  else { const F = R.sitePhotos || REPORTS[LATEST].sitePhotos; list = F.fallback.map(f => ({ src: f.src })); label = `DroneDeploy flight, ${fmtLong(parseISO(F.flown))}`; }
+  $$("[data-doc-photo]").forEach(img => { const s = list[+img.dataset.docPhoto % list.length], src = s && asset(s.src); if (src && img.getAttribute("src") !== src) img.src = src; });
+  $$("[data-doc-flight]").forEach(el => { el.textContent = label; });
+  DOC_PHOTOS = true;
+}
+let DOC_PHOTOS = false;
+
+/* ============================================================
+   PDF
+   ============================================================ */
+/* The lightbox's cost-to-complete table, printed in full (shown only in print and PDFs) */
+function ctcPrint(R){
+  const L = R.ledger; if (!L) return "";
+  const m = ledgerModel(L), T = m.T;
+  const chg = x => { const d = Math.round((+x.ctc || 0) - (+x.budget || 0)); return d ? `<span class="${d > 0 ? "is-up" : "is-down"}">${d > 0 ? "+" : "−"}${usd(Math.abs(d))}</span>` : "—"; };
+  const cells = x => `<td>${usd(x.budget)}</td><td>${usd(x.ctc)}</td><td>${chg(x)}</td><td>${usd(x.jctd)}</td><td>${usd(Math.round((x.ctc - x.jctd) * 100) / 100)}</td>`;
+  return `
+  <section class="section print-only" id="ctcPrint">
+    <div class="wrap">
+      ${head("Construction draw & capital", `Draw ${L.draw} cost to complete`, `Approved budget, cost to complete and job cost to date by line, as of ${fmtLong(parseISO(L.asOf))}. Change is cost to complete less the approved budget.`)}
+      <table class="ctp">
+        <thead><tr><th scope="col">Line item</th><th scope="col">Approved budget</th><th scope="col">Cost to complete</th><th scope="col">Change</th><th scope="col">Job cost to date</th><th scope="col">Left to fund</th></tr></thead>
+        ${m.secs.map(s => `<tbody><tr class="ctp__sec"><th colspan="6" scope="rowgroup">${esc(s.label)}</th></tr>
+          ${s.lines.map(l => `<tr><th scope="row">${esc(l.label)}</th>${cells(l)}</tr>`).join("")}
+          <tr class="ctp__sub"><th scope="row">Subtotal ${esc(s.label.toLowerCase())}</th>${cells(s.t)}</tr></tbody>`).join("")}
+        <tfoot><tr><th scope="row">Total costs</th>${cells(T)}</tr></tfoot>
+      </table>
+    </div>
+  </section>`;
+}
+/* Tells the PDF renderer the page is complete: fonts, photos and map tiles loaded (or 9 seconds passed) */
+function printReady(){
+  const done = () => document.documentElement.setAttribute("data-print-ready", "1");
+  const imgs = () => [...document.images].filter(i => i.src && !i.complete).length === 0;
+  const tiles = () => !$(".leaflet-container") || ($$(".leaflet-tile").length > 0 && !$$(".leaflet-tile").some(t => !t.classList.contains("leaflet-tile-loaded")));
+  const t0 = Date.now();
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 3000))]).then(function wait(){
+    const flight = DOC_PHOTOS || !(DD.status === "loading" && !(CUR && CUR.photos));
+    if ((imgs() && tiles() && flight) || Date.now() - t0 > 9000) setTimeout(() => { done(); if (/[?&]autoprint=1/.test(location.search)) window.print(); }, 600); else setTimeout(wait, 250);
+  });
+}
+/* Download: investors get the report's saved PDF from the Worker; the review page gets a fresh preview.
+   Without the Worker (or if it fails), the browser's own print-to-PDF opens instead. */
+async function downloadPdf(btn){
+  const A = PROJECT.api || {}, live = A.base && !/YOUR-SUBDOMAIN/.test(A.base);
+  const url = REVIEW ? `/admin/${REVIEW.project}/pdf` : live ? `${A.base}/v1/${A.project}/pdf/${STATE.iso}` : null;
+  const docView = () => window.open(REVIEW ? `${location.pathname}?print=1&autoprint=1` : `${location.pathname}?report=${STATE.iso}&print=1&autoprint=1`, "_blank");
+  if (!url) { docView(); return; }
+  const lbl = $("span", btn) || btn, was = lbl.textContent;
+  btn.disabled = true; btn.classList.add("is-busy"); lbl.textContent = btn.classList.contains("nav__pdf") ? "…" : "Preparing the PDF…";
+  try {
+    const r = await fetch(url, { credentials: REVIEW ? "same-origin" : "omit" });
+    if (!r.ok || !/pdf/.test(r.headers.get("content-type") || "")) throw new Error(String(r.status));
+    const blob = await r.blob(), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${PROJECT.name} - ${coversOf(STATE.iso)} Investor Update${REVIEW ? " (draft)" : ""}.pdf`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  } catch (e) { docView(); }
+  finally { btn.disabled = false; btn.classList.remove("is-busy"); lbl.textContent = was; }
+}
+
+/* ============================================================
    COST TO COMPLETE: the Draw workbook, opened in place
    ============================================================ */
 function ctcOpen(opener){
@@ -2014,6 +2328,7 @@ function nav(){
         <img class="nav__logo only-dark" src="${asset("ASSET:iconWhite")}" alt="The Garrett Companies">
       </a>
       <ul class="nav__links">${R ? SECTIONS.map(([id, l]) => `<li><a href="#${id}" data-s="${id}">${l}</a></li>`).join("") : ""}</ul>
+      ${R ? `<button type="button" class="nav__pdf" data-pdf aria-label="Download this report as a PDF"><i aria-hidden="true"></i><span>PDF</span></button>` : ""}
       <div class="rp">
         <button type="button" class="rp__btn" aria-haspopup="true" aria-expanded="false" aria-controls="rpMenu">
           <span class="rp__lbl"><small>${STATE.iso === LATEST ? "Latest report" : "Report"}</small><b>${esc(coversOf(STATE.iso))}</b></span><i class="rp__caret" aria-hidden="true"></i>
@@ -2377,7 +2692,7 @@ function comps(R){
   return `
   <section class="section" id="comps">
     <div class="wrap">
-      ${head("Neighborhood & market", "Pleasant Grove’s comp set", "Six nearby communities against Garrett Pleasant Grove. Hover or tap a property to find it on the map, or sort the table by any column.")}
+      ${head("Neighborhood & market", "Pleasant Grove’s comp set", PRINT ? "Six nearby communities against Garrett Pleasant Grove." : "Six nearby communities against Garrett Pleasant Grove. Hover or tap a property to find it on the map, or sort the table by any column.")}
       <div class="cs__stats" data-stagger="up" data-step="90">
         ${C.stats.map(s => `<div class="cs__stat"><b ${cnt(s.value)}>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}
       </div>
@@ -2465,7 +2780,7 @@ const sitePinHTML = on => `<div class="pin pin--site${on ? " is-in" : ""}"><span
 function wireMap(R){
   const box = $("#map"); if (!box) return;
   const start = () => loadLeaflet().then(L => buildMap(L, R)).catch(mapFallback);
-  if (!("IntersectionObserver" in window)) { start(); return; }
+  if (PRINT || !("IntersectionObserver" in window)) { start(); return; }
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "600px 0px" });
   io.observe(box);
 }
@@ -2524,6 +2839,7 @@ function buildMap(L, R){
     if (REDUCED) { map.fitBounds(bounds, FIT_OPTS(0)); return; }
     setTimeout(() => { map.invalidateSize(); map.flyToBounds(bounds, FIT_OPTS(2)); }, 700);
   };
+  if (PRINT) { reveal(); return; }
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); reveal(); } }, { threshold: .4 });
   io.observe(box);
   if ("ResizeObserver" in window) new ResizeObserver(() => { if (MAP.map === map) map.invalidateSize(); }).observe(box);
@@ -2596,6 +2912,7 @@ function footer(R){
         <div class="kicker">${esc(PROJECT.name)}</div>
         <h2>Next report <span>${esc(fmtLong(next))}</span></h2>
         <p>Reports post on the third Friday of each month. Use the report menu at the top of the page to move between months.</p>
+        ${R ? `<button type="button" class="btn btn--line footer__pdf" data-pdf>Download this report as a PDF</button>` : ""}
       </div>
       ${src.length ? `<div class="src"><h3>Sources</h3><ul>${src.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
       <div class="footer__base">
@@ -2716,6 +3033,7 @@ const GAL = { list: [], i: 0 };
 let HERO_READY = false;
 function heroReady(){ if (HERO_READY) return; HERO_READY = true; document.dispatchEvent(new Event("heroready")); }
 function droneApply(){
+  if (PRINT) { fillDocPhotos(); return; }
   const R = REPORTS[STATE.iso] || REPORTS[LATEST];
   const run = droneRun();
   let shots, all, label, cls;
@@ -2998,9 +3316,15 @@ function render(){
   const R = view(STATE.iso);
   CUR = R;
   HERO_READY = false;
+  if (PRINT && R) {
+    document.title = `${PROJECT.name} | ${R.period} Update`;
+    $("#app").innerHTML = pdfDoc(R);
+    fillDocPhotos(); printReady();
+    return;
+  }
   document.title = `${PROJECT.name} | ${R ? R.period + " Update" : fmtLong(parseISO(STATE.iso)) + " Report"}`;
   $("#app").innerHTML = (R && isDraft(STATE.iso) ? draftBar(R) : "") + hero(R) + nav() + (R
-    ? month(R) + construction(R) + site() + capital(R) + delivery(R) + market(R) + comps(R)
+    ? month(R) + construction(R) + site() + capital(R) + ctcPrint(R) + delivery(R) + market(R) + comps(R)
     : empty()) + footer(R);
   wireNav(); wirePicker();
   if (R) { wireConstruction(R); wireCapital(); wireDelivery(R); wireCompTable(R); wireCompLinks(); wireMap(R); }
@@ -3009,6 +3333,7 @@ function render(){
   initMotion();
   updateChips();
   droneApply();
+  if (PRINT) printReady();
 }
 
 (function boot(){
@@ -3030,12 +3355,14 @@ function render(){
   });
   wireGalleryOnce();
   wireCtcOnce();
+  document.addEventListener("click", e => { const b = e.target.closest("[data-pdf]"); if (b) downloadPdf(b); });
   document.addEventListener("click", e => { if (!e.target.closest(".rp")) PICKER.close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") PICKER.close(); });
   addEventListener("scroll", onScroll, { passive: true });
   let rt = 0; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawDelivery, 120); });
   cachedPublished();
   if (!REVIEW) { const q = new URLSearchParams(location.search).get("report"); STATE.iso = q && REPORTS[q] ? q : LATEST; }
+  if (PRINT && PRINT.iso && REPORTS[PRINT.iso]) STATE.iso = PRINT.iso;
   render();
   ddLoad();
   publishedLoad().then(changed => {
