@@ -1226,14 +1226,20 @@ strong, b{ font-weight:500; }
 /* ============================================================
    PDF: the download button, and the layout the PDF is printed in
    ============================================================ */
-.nav__pdf{ all:unset; box-sizing:border-box; cursor:pointer; flex:none; display:inline-flex; align-items:center; gap:8px; height:36px; margin-right:10px; padding:0 12px; border-radius:4px; box-shadow:inset 0 0 0 1.5px var(--line-2, rgba(27,37,43,.25)); color:var(--ink); font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.1em; font-size:13px; transition:background-color .2s ease, color .2s ease, box-shadow .2s ease; }
-.nav__pdf i{ position:relative; width:12px; height:14px; }
-.nav__pdf i::before{ content:""; position:absolute; left:5px; top:0; width:2px; height:9px; background:currentColor; }
-.nav__pdf i::after{ content:""; position:absolute; left:2px; top:4px; width:6px; height:6px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); }
-.nav__pdf:hover{ background:var(--ink); color:var(--page); box-shadow:none; }
+.nav__pdf{ all:unset; box-sizing:border-box; cursor:pointer; flex:none; display:inline-flex; align-items:center; gap:9px; height:42px; margin-left:auto; margin-right:-8px; /* the bar already spaces items 20px apart */ padding:6px 14px 5px 11px; border-radius:4px; color:var(--blue); box-shadow:inset 0 0 0 1.5px var(--blue); background:transparent; transition:background-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.nav__pdf svg{ flex:none; transition:transform .25s cubic-bezier(.34,1.5,.64,1); }
+.nav__pdf-t{ display:flex; flex-direction:column; line-height:1.05; text-align:left; }
+.nav__pdf-t small{ font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.16em; font-size:10.5px; opacity:.8; }
+.nav__pdf-t span{ font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:15px; margin-top:2px; }
+.nav__pdf:hover{ background:var(--blue); color:#fff; box-shadow:0 8px 18px -8px rgba(9,113,206,.65); transform:translateY(-1px); }
+.nav__pdf:hover svg{ transform:translateY(1px); }
 .nav__pdf:focus-visible{ outline:3px solid rgba(9,113,206,.45); outline-offset:2px; }
-.nav__pdf.is-busy{ opacity:.6; cursor:progress; }
-@media (max-width: 720px){ .nav__pdf span{ display:none; } .nav__pdf{ padding:0 11px; margin-right:6px; } }
+.nav__pdf.is-busy{ opacity:.65; cursor:progress; }
+:root[data-theme="dark"] .nav__pdf{ color:#8CC8EE; box-shadow:inset 0 0 0 1.5px #8CC8EE; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .nav__pdf{ color:#8CC8EE; box-shadow:inset 0 0 0 1.5px #8CC8EE; } }
+:root[data-theme="dark"] .nav__pdf:hover{ background:var(--blue); color:#fff; box-shadow:none; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .nav__pdf:hover{ background:var(--blue); color:#fff; box-shadow:none; } }
+@media (max-width: 720px){ .nav__pdf{ width:42px; padding:0; justify-content:center; } .nav__pdf-t{ display:none; } }
 .footer__pdf{ margin-top:18px; }
 .print-only{ display:none; }
 .ctp{ width:100%; border-collapse:collapse; font-size:14.5px; margin-top:6px; background:var(--card); }
@@ -2172,8 +2178,8 @@ async function downloadPdf(btn){
   const url = REVIEW ? `/admin/${REVIEW.project}/pdf` : live ? `${A.base}/v1/${A.project}/pdf/${STATE.iso}` : null;
   const docView = () => window.open(REVIEW ? `${location.pathname}?print=1&autoprint=1` : `${location.pathname}?report=${STATE.iso}&print=1&autoprint=1`, "_blank");
   if (!url) { docView(); return; }
-  const lbl = $("span", btn) || btn, was = lbl.textContent;
-  btn.disabled = true; btn.classList.add("is-busy"); lbl.textContent = btn.classList.contains("nav__pdf") ? "…" : "Preparing the PDF…";
+  const lbl = btn.classList.contains("nav__pdf") ? $(".nav__pdf-t small", btn) : btn, was = lbl ? lbl.textContent : "";
+  btn.disabled = true; btn.classList.add("is-busy"); if (lbl) lbl.textContent = btn.classList.contains("nav__pdf") ? "Preparing" : "Preparing the PDF…";
   try {
     const r = await fetch(url, { credentials: REVIEW ? "same-origin" : "omit" });
     if (!r.ok || !/pdf/.test(r.headers.get("content-type") || "")) throw new Error(String(r.status));
@@ -2182,7 +2188,7 @@ async function downloadPdf(btn){
     a.download = `${PROJECT.name} - ${coversOf(STATE.iso)} Investor Update${REVIEW ? " (draft)" : ""}.pdf`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   } catch (e) { docView(); }
-  finally { btn.disabled = false; btn.classList.remove("is-busy"); lbl.textContent = was; }
+  finally { btn.disabled = false; btn.classList.remove("is-busy"); if (lbl) lbl.textContent = was; }
 }
 
 /* ============================================================
@@ -2328,7 +2334,7 @@ function nav(){
         <img class="nav__logo only-dark" src="${asset("ASSET:iconWhite")}" alt="The Garrett Companies">
       </a>
       <ul class="nav__links">${R ? SECTIONS.map(([id, l]) => `<li><a href="#${id}" data-s="${id}">${l}</a></li>`).join("") : ""}</ul>
-      ${R ? `<button type="button" class="nav__pdf" data-pdf aria-label="Download this report as a PDF"><i aria-hidden="true"></i><span>PDF</span></button>` : ""}
+      ${R ? `<button type="button" class="nav__pdf" data-pdf aria-label="Download this report as a PDF" title="Download this report as a PDF"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6"/><path d="m9.25 14.75 2.75 2.75 2.75-2.75"/></svg><span class="nav__pdf-t"><small>Download</small><span>PDF</span></span></button>` : ""}
       <div class="rp">
         <button type="button" class="rp__btn" aria-haspopup="true" aria-expanded="false" aria-controls="rpMenu">
           <span class="rp__lbl"><small>${STATE.iso === LATEST ? "Latest report" : "Report"}</small><b>${esc(coversOf(STATE.iso))}</b></span><i class="rp__caret" aria-hidden="true"></i>
