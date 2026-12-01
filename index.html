@@ -1241,6 +1241,10 @@ strong, b{ font-weight:500; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .nav__pdf:hover{ background:var(--blue); color:#fff; box-shadow:none; } }
 @media (max-width: 720px){ .nav__pdf{ width:42px; padding:0; justify-content:center; } .nav__pdf-t{ display:none; } }
 .footer__pdf{ margin-top:18px; }
+/* On the dark footer: white text and outline, filling white on hover */
+.footer .footer__pdf{ color:#fff; border-color:rgba(255,255,255,.55); }
+.footer .footer__pdf:hover{ background:#fff; color:var(--slate-900); border-color:#fff; }
+.footer .footer__pdf:focus-visible{ outline:3px solid var(--sky); outline-offset:3px; }
 .print-only{ display:none; }
 .ctp{ width:100%; border-collapse:collapse; font-size:14.5px; margin-top:6px; background:var(--card); }
 .ctp thead th{ background-color:var(--slate); background-image:var(--tx-hatch); color:#fff; font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.1em; font-size:12px; padding:11px 12px 9px; text-align:right; }
