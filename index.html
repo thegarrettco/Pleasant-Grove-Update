@@ -1518,6 +1518,8 @@ const parseISO = s => { const [y, m, d] = String(s).split("-").map(Number); retu
 const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const fmtLong  = d => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const fmtMonth = d => d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+/* Reports are named for the month they cover: the Dec 18 report is the November 2026 update */
+const coversOf = iso => (REPORTS[iso] && REPORTS[iso].period) || fmtMonth(new Date(parseISO(iso).getFullYear(), parseISO(iso).getMonth() - 1, 1));
 const fmtShort = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const today = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
 const daysUntil = d => Math.round((d - today()) / DAY);
@@ -2000,9 +2002,9 @@ function nav(){
   let yr = null;
   const items = list.map(p => {
     const head = p.date.getFullYear() !== yr ? `<div class="rp__yr" role="presentation">${(yr = p.date.getFullYear())}</div>` : "";
-    const label = p.has ? `${REPORTS[p.iso].period} update` : "Not on file yet";
+    const label = p.has ? `Issued ${fmtShort(p.date)}` : "Not on file yet";
     const pill = p.iso === LATEST ? `<span class="rp__pill rp__pill--on">Latest</span>` : p.has ? "" : `<span class="rp__pill rp__pill--off">No data</span>`;
-    return `${head}<button type="button" class="rp__item" role="menuitemradio" aria-checked="${p.iso === STATE.iso}" data-iso="${p.iso}"><div><b>${esc(fmtMonth(p.date))}</b><span>${esc(label)}</span></div>${pill}</button>`;
+    return `${head}<button type="button" class="rp__item" role="menuitemradio" aria-checked="${p.iso === STATE.iso}" data-iso="${p.iso}"><div><b>${esc(coversOf(p.iso))}</b><span>${esc(label)}</span></div>${pill}</button>`;
   }).join("");
   return `
   <nav class="nav" aria-label="Report sections">
@@ -2014,7 +2016,7 @@ function nav(){
       <ul class="nav__links">${R ? SECTIONS.map(([id, l]) => `<li><a href="#${id}" data-s="${id}">${l}</a></li>`).join("") : ""}</ul>
       <div class="rp">
         <button type="button" class="rp__btn" aria-haspopup="true" aria-expanded="false" aria-controls="rpMenu">
-          <span class="rp__lbl"><small>${STATE.iso === LATEST ? "Latest report" : "Report"}</small><b>${esc(fmtMonth(parseISO(STATE.iso)))}</b></span><i class="rp__caret" aria-hidden="true"></i>
+          <span class="rp__lbl"><small>${STATE.iso === LATEST ? "Latest report" : "Report"}</small><b>${esc(coversOf(STATE.iso))}</b></span><i class="rp__caret" aria-hidden="true"></i>
         </button>
         <div class="rp__menu" id="rpMenu" role="menu" aria-label="Monthly reports">
           <div class="rp__head"><b>Monthly reports</b><span>Issued the third Friday of each month. Pick a month to see that report’s numbers.</span></div>
