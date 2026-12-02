@@ -497,7 +497,7 @@ strong, b{ font-weight:500; }
 
 
 /* ============================================================
-   INVESTOR UPDATE: GARRETT PLEASANT GROVE
+   INVESTOR UPDATE
    Everything below builds on the shared Garrett tokens above.
    ============================================================ */
 @keyframes pgPulse{ 0%{ box-shadow:0 0 0 0 rgba(91,208,138,.6) } 100%{ box-shadow:0 0 0 10px rgba(91,208,138,0) } }
@@ -810,7 +810,7 @@ strong, b{ font-weight:500; }
 .dvl span{ display:block; margin-top:8px; font-size:14.5px; color:var(--ink); line-height:1.35; }
 .dvl em{ display:block; font-style:normal; margin-top:4px; font-size:13px; color:var(--muted); }
 
-/* ---------- Neighborhood: Rogers infrastructure ---------- */
+/* ---------- Neighborhood: the market story ---------- */
 .mk{ background-color:var(--slate); background-image:var(--tx-dots); background-size:22px 22px; color:rgba(255,255,255,.85); margin-top:96px; padding-bottom:96px; }
 .mk .head h2{ color:#fff; }
 .mk .kicker{ color:var(--sky); }
@@ -1402,6 +1402,7 @@ html.is-print .doc{ display:block; max-width:7.3in; margin:0 auto; font-family:"
    ============================================================ */
 const PROJECT = {
   name: "Garrett Pleasant Grove",
+  short: "Pleasant Grove",
   city: "Rogers, AR",
   homes: 288,
   website: "thegarrettco.com",
@@ -1676,6 +1677,10 @@ if (PRINT) document.documentElement.classList.add("is-print");
 const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>`;
 
 const parseISO = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+/* "Six" nearby communities: the comps in the table, not counting our own row */
+const compCount = R => { const n = ((R && R.comps && R.comps.rows) || []).filter(r => r.key !== "pg").length; return ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"][n] || String(n); };
+/* A report is filed under its third-Friday date; "issued" records a different actual issue date */
+const issuedOf = iso => { const R = typeof REPORTS !== "undefined" && REPORTS[iso]; return parseISO(R && R.issued ? R.issued : iso); };
 const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const fmtLong  = d => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const fmtMonth = d => d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -1723,6 +1728,22 @@ function resolveCarry(){
     R.carry.forEach(k => { if (R[k] == null && REPORTS[before][k] != null) R[k] = JSON.parse(JSON.stringify(REPORTS[before][k])); });
     delete R.carry;
   });
+  // This month's cushion and buyout from the Worker, on a band carried from the saved report
+  Object.values(REPORTS).forEach(R => { if (R.bandSet) { R.band = standardBand(R.band, R.bandSet); delete R.bandSet; } });
+}
+/* The five top-band figures every report shows: homes, budget, invested, schedule cushion, buyout.
+   Fresh values replace last month's; a slot keeps its saved figure only when there's no fresh one. */
+function standardBand(band, set){
+  const have = {}; (band || []).forEach(b => { have[b.key] = b; });
+  const std = {
+    homes:    () => have.homes || { key: "homes", value: String(PROJECT.homes), label: "Homes" },
+    budget:   () => have.budget,
+    invested: () => have.invested,
+    cushion:  () => set.cushion ? Object.assign({}, have.cushion, { key: "cushion", value: set.cushion, label: "Schedule cushion", unit: "days" }) : have.cushion,
+    buyout:   () => set.buyout ? Object.assign({}, have.buyout, { key: "buyout", value: set.buyout, label: "Buyout complete", unit: "pts" }) : have.buyout
+  };
+  const extras = (band || []).filter(b => !std[b.key]);
+  return Object.keys(std).map(k => std[k]() || extras.shift()).filter(Boolean);
 }
 /* Approved reports replace or add to the ones saved in this file */
 function absorb(reports){
@@ -1811,6 +1832,12 @@ function cachedPublished(){
 function view(iso){
   const base = REPORTS[iso]; if (!base) return null;
   const R = clone(base);
+  // Comp locations looked up from CoStar addresses fill in any the settings don't have
+  if (R.comps && R.comps.places) Object.entries(R.comps.places).forEach(([k, v]) => {
+    const P = PROJECT.places[k];
+    if (!P) PROJECT.places[k] = Object.assign({}, v);
+    else if (P.lat == null && v && v.lat != null) Object.assign(P, { lat: v.lat, lng: v.lng, addr: P.addr || v.addr });
+  });
   // Coming up counts from today for the draft, from the issue date for an issued report
   R._ref = isDraft(iso) || parseISO(iso) > today() ? isoOf(today()) : iso;
   if (R.schedule) applySchedule(R, R.schedule);
@@ -2275,7 +2302,7 @@ function wireCtcOnce(){
    COVER
    ============================================================ */
 function hero(R){
-  const d = parseISO(STATE.iso);
+  const d = issuedOf(STATE.iso);
   const title = R ? R.title : `${fmtLong(d)} report`;
   const words = title.split(/\s+/).map((w, i) => `<span class="w"><span style="--rd:${220 + i * 110}ms">${esc(w)}</span></span>`).join(" ");
   const prev = R && prevOf(STATE.iso) ? REPORTS[prevOf(STATE.iso)] : null;
@@ -2326,7 +2353,7 @@ function nav(){
   let yr = null;
   const items = list.map(p => {
     const head = p.date.getFullYear() !== yr ? `<div class="rp__yr" role="presentation">${(yr = p.date.getFullYear())}</div>` : "";
-    const label = p.has ? `Issued ${fmtShort(p.date)}` : "Not on file yet";
+    const label = p.has ? `Issued ${fmtShort(issuedOf(p.iso))}` : "Not on file yet";
     const pill = p.iso === LATEST ? `<span class="rp__pill rp__pill--on">Latest</span>` : p.has ? "" : `<span class="rp__pill rp__pill--off">No data</span>`;
     return `${head}<button type="button" class="rp__item" role="menuitemradio" aria-checked="${p.iso === STATE.iso}" data-iso="${p.iso}"><div><b>${esc(coversOf(p.iso))}</b><span>${esc(label)}</span></div>${pill}</button>`;
   }).join("");
@@ -2359,7 +2386,7 @@ const head = (kicker, title, intro) => `
    THIS MONTH
    ============================================================ */
 function month(R){
-  const issued = parseISO(STATE.iso), now = today();
+  const issued = issuedOf(STATE.iso), now = today();
   const ups = (R.upNext || []).map(u => {
     const d = parseISO(u.date), n = daysUntil(d);
     const span = Math.max(1, (d - issued) / DAY), p = Math.min(1, Math.max(0, (now - issued) / DAY / span));
@@ -2505,7 +2532,8 @@ function capital(R){
   const D = R.draw, C = capitalOf(R), L = R.ledger;
   const total = D.items.reduce((s, x) => s + x.amount, 0);
   const max = D.scaleMax || 6;
-  const bars = D.history.map((h, i) => {
+  const hasH = (D.history || []).length > 0;
+  const bars = (D.history || []).map((h, i) => {
     const v = (h.eq || 0) + (h.loan || 0), isNow = i === D.history.length - 1;
     const hgt = Math.min(1, v / max), broken = v > max;
     const shown = Math.min(v, max);
@@ -2515,11 +2543,11 @@ function capital(R){
     const src = h.eq && h.loan ? "Equity and construction loan" : h.eq ? "Equity" : "Construction loan";
     return `<button type="button" class="dh__bar${broken ? " is-broken" : ""}" data-r="rise" style="--rd:${120 + i * 60}ms;--h:${hgt.toFixed(4)}" data-tip="<b>Draw ${h.n}${h.n === 1 ? " at closing" : ""}</b>${esc(h.month)} · $${v.toFixed(2)}M<br>${src}" aria-label="Draw ${h.n}, ${esc(h.month)}, $${v.toFixed(2)} million, ${src}">${segs.join("")}${broken ? `<span class="dh__cap">$${v.toFixed(1)}M at closing</span>` : ""}</button>`;
   }).join("");
-  const n = D.history.length;
-  const xl = Object.entries(D.axis || autoAxis(D.history)).map(([k, l]) => `<span style="left:${(+k === 1 ? 0 : +k === n ? 100 : (+k - .5) / n * 100).toFixed(2)}%">${esc(l)}</span>`).join("");
+  const n = (D.history || []).length;
+  const xl = !hasH ? "" : Object.entries(D.axis || autoAxis(D.history)).map(([k, l]) => `<span style="left:${(+k === 1 ? 0 : +k === n ? 100 : (+k - .5) / n * 100).toFixed(2)}%">${esc(l)}</span>`).join("");
   const capRow = (r, tot) => {
-    const p = r.spent / r.budget;
-    return `<div class="cap__row${tot ? " cap__row--tot" : ""}"><dt>${esc(r.label)}</dt><span class="cap__track"><i data-r="grow" style="--p:${p.toFixed(4)}"></i></span><dd><b ${cnt(mny(r.spent))}>${mny(r.spent)}</b> of ${mny(r.budget)}<small>${Math.floor(p * 100 + 1e-9)}% invested</small></dd></div>`;
+    const p = r.spent / r.budget, pw = Math.min(1, p);
+    return `<div class="cap__row${tot ? " cap__row--tot" : ""}"><dt>${esc(r.label)}</dt><span class="cap__track"><i data-r="grow" style="--p:${pw.toFixed(4)}"></i></span><dd><b ${cnt(mny(r.spent))}>${mny(r.spent)}</b> of ${mny(r.budget)}<small>${Math.floor(p * 100 + 1e-9)}% invested</small></dd></div>`;
   };
   return `
   <section class="section section--panel" id="capital">
@@ -2534,13 +2562,13 @@ function capital(R){
           <dl class="dr__list">${D.items.map(x => `<div><i style="background:${x.color}"></i><dt>${esc(x.label)}</dt><dd ${cnt(usd(x.amount))}>${usd(x.amount)}</dd></div>`).join("")}</dl>
         </div>
         <div class="dr__chart">
-          <h3 class="h3">All ${n} draws since closing</h3>
+          ${hasH ? `<h3 class="h3">All ${n} draws since closing</h3>
           <div class="dh" id="dh">
             <div class="dh__grid">${(D.ticks || []).map(t => `<i style="bottom:${(t / max * 100).toFixed(2)}%"></i><span style="bottom:${(t / max * 100).toFixed(2)}%;transform:translateY(50%)">$${t}M</span>`).join("")}</div>
             <div class="dh__bars">${bars}</div>
           </div>
           <div class="dh__x">${xl}</div>
-          <p class="src-note" style="margin-top:6px">Each bar is one draw. Draw ${D.number} is the dark bar. Hover a bar for its amount.</p>
+          <p class="src-note" style="margin-top:6px">Each bar is one draw. Draw ${D.number} is the dark bar. Hover a bar for its amount.</p>` : `<h3 class="h3">Funding to date</h3>`}
           <dl class="dr__fund">${D.funding.map(f => `<div>${f.color ? `<i style="background:${f.color}"></i>` : "<i></i>"}<dt>${esc(f.label)}</dt><dd ${cnt(f.value)}>${esc(f.value)}</dd></div>`).join("")}</dl>
           ${L ? `<button type="button" class="btn btn--blue" data-ctc aria-haspopup="dialog">Open the Draw ${esc(L.draw)} workbook</button>` : D.workbook ? `<a class="btn btn--blue" href="${esc(D.workbook)}" target="_blank" rel="noopener">Open the Draw ${D.number} workbook</a>` : ""}
         </div>
@@ -2555,7 +2583,7 @@ function capital(R){
           ${C.callouts.map(c => `<div class="call"><b ${cnt(c.value)}>${esc(c.value)}</b><span>${esc(c.label)}</span></div>`).join("")}
         </div>
       </div>
-      <p class="src-note" data-r="fade">Sources: cost to complete, ${esc(L ? fmtShort(parseISO(L.asOf)) : "Oct 31, 2026")}, and the Pleasant Grove draw summary and lender draws, closing through Draw ${D.number}.</p>
+      <p class="src-note" data-r="fade">Sources: cost to complete, ${esc(L ? fmtShort(parseISO(L.asOf)) : "Oct 31, 2026")}, and the ${esc(PROJECT.short)} draw summary and lender draws, closing through Draw ${D.number}.</p>
     </div>
   </section>`;
 }
@@ -2674,11 +2702,11 @@ function market(R){
       </div>
       <div class="mk__story">
         <p data-r="up">${esc(M.body)}</p>
-        <blockquote class="quote" data-r="left" ${rd(150)}>
+        ${M.quote ? `<blockquote class="quote" data-r="left" ${rd(150)}>
           <p>“${esc(M.quote)}”</p>
           <footer>${esc(M.quoteBy)}</footer>
-          ${M.link ? `<a class="btn btn--blue" href="${esc(M.link)}" target="_blank" rel="noopener">Read the story</a>` : ""}
-        </blockquote>
+          ${M.link ? `<a class="btn btn--blue" href="${esc(M.link)}" target="_blank" rel="noopener">${esc(M.linkLabel || "Read the story")}</a>` : ""}
+        </blockquote>` : M.link ? `<div data-r="left" ${rd(150)}><a class="btn btn--blue" href="${esc(M.link)}" target="_blank" rel="noopener">${esc(M.linkLabel || "Read the story")}</a></div>` : ""}
       </div>
     </div>
   </section>`;
@@ -2693,8 +2721,8 @@ const COLS = [
 ];
 function compRow(r, maxRent){
   const P = PROJECT.places[r.key] || { name: r.key }, isSite = r.key === "pg";
-  const dist = isSite ? "This site" : `${miles(PROJECT.site, P).toFixed(1)} mi from the site`;
-  const occ = typeof r.occ === "number" ? `${r.occ.toFixed(1)}%` : r.occ === "lease-up" ? `<span class="tag-lu">Lease-up</span>` : `<span class="tag-bd">Building</span>`;
+  const dist = isSite ? "This site" : P.lat != null ? `${miles(PROJECT.site, P).toFixed(1)} mi from the site` : P.mi != null ? `${Number(P.mi).toFixed(1)} mi from the site` : "";
+  const occ = typeof r.occ === "number" ? `${r.occ.toFixed(1)}%` : r.occ === "lease-up" ? `<span class="tag-lu">Lease-up</span>` : r.occ === "building" ? `<span class="tag-bd">Building</span>` : "—";
   return `<tr data-k="${esc(r.key)}" tabindex="0" class="${isSite ? "is-site" : ""}"><td>${esc(P.name)}<small>${esc(dist)}${r.stale ? " · rent from last month" : ""}</small>${r.deal ? `<span class="tag-deal">${esc(r.deal)}</span>` : ""}</td><td>${r.built}</td><td>${occ}</td><td>${r.homes}</td><td><span class="rentbar"><i style="--r:${(r.rent / maxRent).toFixed(3)}"></i>${usd(r.rent)}</span></td><td>$${r.psf.toFixed(2)}</td></tr>`;
 }
 function comps(R){
@@ -2702,7 +2730,7 @@ function comps(R){
   return `
   <section class="section" id="comps">
     <div class="wrap">
-      ${head("Neighborhood & market", "Pleasant Grove’s comp set", PRINT ? "Six nearby communities against Garrett Pleasant Grove." : "Six nearby communities against Garrett Pleasant Grove. Hover or tap a property to find it on the map, or sort the table by any column.")}
+      ${head("Neighborhood & market", `${PROJECT.short}’s comp set`, PRINT ? `${compCount(R)} nearby communities against ${PROJECT.name}.` : `${compCount(R)} nearby communities against ${PROJECT.name}. Hover or tap a property to find it on the map, or sort the table by any column.`)}
       <div class="cs__stats" data-stagger="up" data-step="90">
         ${C.stats.map(s => `<div class="cs__stat"><b ${cnt(s.value)}>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}
       </div>
@@ -2726,10 +2754,10 @@ function comps(R){
           </div>
           <div class="map__hint">${TOUCH ? "Pinch to zoom. Use two fingers to move the map." : "Click the map to zoom with your scroll wheel"}</div>
           <div class="map__coop" aria-hidden="true">Use two fingers to move the map</div>
-          <div class="map__key"><span><i style="background:var(--blue);box-shadow:0 0 0 2px #fff"></i>Garrett Pleasant Grove</span><span><i style="background:#fff;box-shadow:0 0 0 2px #303E48"></i>Comp, asking rent</span></div>
+          <div class="map__key"><span><i style="background:var(--blue);box-shadow:0 0 0 2px #fff"></i>${esc(PROJECT.name)}</span><span><i style="background:#fff;box-shadow:0 0 0 2px #303E48"></i>Comp, asking rent</span></div>
         </div>
       </div>
-      <div class="map-foot"><span><i style="background:var(--blue)"></i>Garrett Pleasant Grove</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #303E48"></i>Comp, asking rent</span><a href="${esc(PROJECT.mapsUrl)}" target="_blank" rel="noopener">Open in Google Maps</a></div>
+      <div class="map-foot"><span><i style="background:var(--blue)"></i>${esc(PROJECT.name)}</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #303E48"></i>Comp, asking rent</span><a href="${esc(PROJECT.mapsUrl)}" target="_blank" rel="noopener">Open in Google Maps</a></div>
       <p class="src-note" data-r="fade">${esc(C.note)}</p>
     </div>
   </section>`;
@@ -2783,7 +2811,7 @@ function loadLeaflet(){
 }
 function mapFallback(){
   const box = $("#map"); if (!box || $(".map__static", box)) return;
-  box.insertAdjacentHTML("afterbegin", `<img class="map__static" src="${asset("ASSET:siteAerial")}" alt="Aerial view of the Garrett Pleasant Grove site">`);
+  box.insertAdjacentHTML("afterbegin", `<img class="map__static" src="${asset("ASSET:siteAerial")}" alt="Aerial view of the ${esc(PROJECT.name)} site">`);
   $(".map__hint", box).hidden = true; $$(".map__ctl button", box).forEach(b => b.hidden = true);
 }
 const sitePinHTML = on => `<div class="pin pin--site${on ? " is-in" : ""}"><span class="pin__head"><img src="${asset("ASSET:iconWhite")}" alt=""></span><span class="pin__pulse"></span><b><span class="pl">${esc(PROJECT.name)}</span><span class="ps">Pleasant Grove</span></b></div>`;
@@ -2816,7 +2844,7 @@ function buildMap(L, R){
 
   const icon = html => L.divIcon({ className: "pin-wrap", html, iconSize: [0, 0] });
   MAP.pins = {};
-  const rows = R.comps.rows.filter(r => r.key !== "pg" && P[r.key]);
+  const rows = R.comps.rows.filter(r => r.key !== "pg" && P[r.key] && P[r.key].lat != null);
   rows.forEach((r, i) => {
     const p = P[r.key];
     // A comp just west of the site puts its label on the left, clear of the site pin
@@ -2827,7 +2855,7 @@ function buildMap(L, R){
     MAP.pins[r.key] = m;
   });
   MAP.pins.pg = L.marker(site, { icon: icon(sitePinHTML(false)), zIndexOffset: 1000, keyboard: false, title: PROJECT.name }).addTo(map);
-  const bounds = L.latLngBounds([site].concat(rows.map(r => [P[r.key].lat, P[r.key].lng])));
+  const bounds = rows.length ? L.latLngBounds([site].concat(rows.map(r => [P[r.key].lat, P[r.key].lng]))) : L.latLng(site).toBounds(2400);
   MAP.bounds = bounds;
 
   // Scroll-wheel zoom only once the map has been clicked, so the page still scrolls past it
@@ -2863,12 +2891,12 @@ function focusComp(k, fromMap){
   if (MAP.line) { MAP.line.remove(); MAP.line = null; }
   if (MAP.dist) { MAP.dist.remove(); MAP.dist = null; }
   if (!k || k === "pg") return;
-  const a = PROJECT.site, b = PROJECT.places[k]; if (!b) return;
+  const a = PROJECT.site, b = PROJECT.places[k]; if (!b || b.lat == null) return;
   MAP.line = L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { className: "mk-line", interactive: false }).addTo(map);
   MAP.dist = L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { icon: L.divIcon({ className: "pin-wrap", html: `<div class="dist">${miles(a, b).toFixed(1)} mi</div>`, iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(map);
 }
 function flyComp(k){
-  const map = MAP.map, p = PROJECT.places[k]; if (!map || !p) return;
+  const map = MAP.map, p = PROJECT.places[k]; if (!map || !p || p.lat == null) return;
   if (MAP.setView) MAP.setView(null);
   const fly = () => { map.invalidateSize(); map.flyTo([p.lat, p.lng], 16, { duration: REDUCED ? 0 : 1.2 }); };
   const r = $("#map").getBoundingClientRect();
