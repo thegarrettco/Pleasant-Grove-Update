@@ -561,6 +561,7 @@ strong, b{ font-weight:500; }
 .rp__pill{ font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.1em; font-size:11px; padding:4px 7px 3px; border-radius:3px; white-space:nowrap; }
 .rp__pill--on{ background:var(--blue); color:#fff; }
 .rp__pill--off{ background:var(--panel); color:var(--muted); }
+.rp__pill--draft{ background:var(--amber-50); color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber); }
 
 /* ---------- Light section heads that carry a status on the right ---------- */
 .head-row{ display:flex; justify-content:space-between; align-items:flex-end; gap:20px 40px; flex-wrap:wrap; }
@@ -1710,7 +1711,7 @@ function periods(){
     if (m > 11) { m = 0; y++; }
     const d = thirdFriday(y, m), iso = isoOf(d);
     const has = !!REPORTS[iso] && !isDraft(iso);
-    if (d > now && !has) break;
+    if (d > now && !REPORTS[iso]) break;   // future months appear only when a draft or scheduled report exists
     list.push({ iso, date: d, has });
   }
   return list.reverse();
@@ -1756,6 +1757,16 @@ if (REVIEW) {
 if (PRINT && PRINT.reports) absorb(PRINT.reports);
 resolveCarry();
 let LATEST = Object.keys(REPORTS).filter(k => !isDraft(k)).sort().pop();
+/* An approved report waiting for its issue date (review page only) */
+const isScheduled = iso => { const m = REVIEW && REVIEW.meta && REVIEW.meta[iso]; return !!(m && m.publishAt && Date.parse(m.publishAt) > Date.now() && REPORTS[iso] && !isDraft(iso)); };
+/* The report investors see right now */
+const liveIso = () => Object.keys(REPORTS).filter(k => !isDraft(k) && !isScheduled(k)).sort().pop() || LATEST;
+function statusOf(iso){
+  if (!REPORTS[iso]) return "none";
+  if (isDraft(iso)) return "draft";
+  if (isScheduled(iso)) return "scheduled";
+  return iso === liveIso() ? "live" : "issued";
+}
 const recompute = () => { LATEST = Object.keys(REPORTS).filter(k => !isDraft(k)).sort().pop(); };
 function nextReportDate(){
   const now = today();
@@ -2055,7 +2066,7 @@ function draftBar(R){
       <div><b>Draft for review</b>Investors won’t see this until it’s approved. Due ${esc(fmtLong(d))}. Data keeps updating here until approval.
         ${R.pending && R.pending.length ? `<ul>${R.pending.map(p => `<li>Still to come: ${esc(p)}</li>`).join("")}</ul>` : ""}
       </div>
-      <button type="button" data-go="${LATEST}">View the latest issued report</button>
+      <button type="button" data-go="${liveIso()}">View the live report</button>
     </div>
   </div>`;
 }
@@ -2325,7 +2336,7 @@ function hero(R){
     <div class="hero__bg" aria-hidden="true"></div>
     <div class="wrap hero__top">
       <img class="hero__logo" data-h ${rd(0)} src="${asset("ASSET:pgLogo")}" alt="${esc(PROJECT.name)}">
-      <div class="hero__issued" data-h ${rd(120)}><span>${R ? (isDraft(STATE.iso) ? "Draft, issues" : "Report issued") : "Report archive"}</span><b>${esc(fmtLong(d))}</b></div>
+      <div class="hero__issued" data-h ${rd(120)}><span>${R ? (isDraft(STATE.iso) ? "Draft, issues" : isScheduled(STATE.iso) ? "Approved, issues" : "Report issued") : "Report archive"}</span><b>${esc(fmtLong(d))}</b></div>
     </div>
     <div class="wrap hero__body">
       <div class="kicker hero__eyebrow" data-h ${rd(80)}>${R ? `Project update · ${esc(R.period)}` : "Monthly investor update"}</div>
@@ -2353,8 +2364,11 @@ function nav(){
   let yr = null;
   const items = list.map(p => {
     const head = p.date.getFullYear() !== yr ? `<div class="rp__yr" role="presentation">${(yr = p.date.getFullYear())}</div>` : "";
-    const label = p.has ? `Issued ${fmtShort(issuedOf(p.iso))}` : "Not on file yet";
-    const pill = p.iso === LATEST ? `<span class="rp__pill rp__pill--on">Latest</span>` : p.has ? "" : `<span class="rp__pill rp__pill--off">No data</span>`;
+    const st = statusOf(p.iso);
+    const label = st === "draft" ? `Draft · issues ${fmtShort(issuedOf(p.iso))}` : st === "scheduled" ? `Goes live ${fmtShort(issuedOf(p.iso))}`
+                : st === "none" ? "Not on file yet" : `Issued ${fmtShort(issuedOf(p.iso))}`;
+    const pill = st === "draft" ? `<span class="rp__pill rp__pill--draft">In review</span>` : st === "scheduled" ? `<span class="rp__pill rp__pill--draft">Scheduled</span>`
+               : st === "live" ? `<span class="rp__pill rp__pill--on">${REVIEW ? "Live now" : "Latest"}</span>` : st === "none" ? `<span class="rp__pill rp__pill--off">No data</span>` : "";
     return `${head}<button type="button" class="rp__item" role="menuitemradio" aria-checked="${p.iso === STATE.iso}" data-iso="${p.iso}"><div><b>${esc(coversOf(p.iso))}</b><span>${esc(label)}</span></div>${pill}</button>`;
   }).join("");
   return `
@@ -2368,7 +2382,7 @@ function nav(){
       ${R ? `<button type="button" class="nav__pdf" data-pdf aria-label="Download this report as a PDF" title="Download this report as a PDF"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6"/><path d="m9.25 14.75 2.75 2.75 2.75-2.75"/></svg><span class="nav__pdf-t"><small>Download</small><span>PDF</span></span></button>` : ""}
       <div class="rp">
         <button type="button" class="rp__btn" aria-haspopup="true" aria-expanded="false" aria-controls="rpMenu">
-          <span class="rp__lbl"><small>${STATE.iso === LATEST ? "Latest report" : "Report"}</small><b>${esc(coversOf(STATE.iso))}</b></span><i class="rp__caret" aria-hidden="true"></i>
+          <span class="rp__lbl"><small>${({ draft: "Draft report", scheduled: "Scheduled report", live: REVIEW ? "Live report" : "Latest report" })[statusOf(STATE.iso)] || "Report"}</small><b>${esc(coversOf(STATE.iso))}</b></span><i class="rp__caret" aria-hidden="true"></i>
         </button>
         <div class="rp__menu" id="rpMenu" role="menu" aria-label="Monthly reports">
           <div class="rp__head"><b>Monthly reports</b><span>Issued the third Friday of each month. Pick a month to see that report’s numbers.</span></div>
@@ -3177,8 +3191,8 @@ function wirePicker(){
 const PICKER = { close: () => {} };
 function choose(iso){
   if (iso === STATE.iso) return;
-  STATE.iso = iso; STATE.preview = false;
-  try { history.replaceState(null, "", iso === LATEST ? location.pathname : `?report=${iso}`); } catch (e) {}
+  STATE.iso = iso; STATE.preview = isDraft(iso);
+  if (!REVIEW) { try { history.replaceState(null, "", iso === LATEST ? location.pathname : `?report=${iso}`); } catch (e) {} }
   render();
   scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
 }
